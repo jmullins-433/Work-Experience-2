@@ -4,16 +4,29 @@ export default function Dialog({ title, onClose, children, footer }) {
   const panelRef = useRef(null)
 
   useEffect(() => {
+
+    const activeElement = document.activeElement
+
     function onKey(event) {
+
       if (event.key === 'Escape') onClose()
     }
-    document.addEventListener('keydown', onKey)
+    
+  document.addEventListener('keydown', onKey)
+    
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    
     return () => {
       document.removeEventListener('keydown', onKey)
+      
       document.body.style.overflow = previous
+
+        setTimeout(() => {
+          activeElement?.focus()
+        }, 0)
     }
+  
   }, [onClose])
 
   useEffect(() => {
