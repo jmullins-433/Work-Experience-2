@@ -2,24 +2,40 @@ import React, { useEffect, useRef } from 'react'
 
 export default function Dialog({ title, onClose, children, footer }) {
   const panelRef = useRef(null)
+  const openerRef = useRef(null);
 
   useEffect(() => {
     function onKey(event) {
+
       if (event.key === 'Escape') onClose()
     }
-    document.addEventListener('keydown', onKey)
+    
+  document.addEventListener('keydown', onKey)
+    
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    
     return () => {
       document.removeEventListener('keydown', onKey)
+      
       document.body.style.overflow = previous
     }
+  
   }, [onClose])
 
   useEffect(() => {
-    const first = panelRef.current && panelRef.current.querySelector('input, select, button')
-    if (first) first.focus()
-  }, [])
+    openerRef.current = document.activeElement;
+
+    const first = panelRef.current?.querySelector('input, select, button');
+    first?.focus();
+
+  return () => {
+    setTimeout(() => {
+      openerRef.current?.focus();
+    }, 0);
+  };
+}, []);
+
 
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
