@@ -4,6 +4,7 @@ import client from '../api'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import { itemForPath, pathForItem } from './navigation'
+import { useMemo } from 'react'
 
 const DEFAULT_ACCOUNT = 'northwind'
 
@@ -22,14 +23,14 @@ export default function DashboardLayout() {
 
   const [account, setAccount] = useState(DEFAULT_ACCOUNT)
   const [me, setMe] = useState(null)
+  const [customers, setCustomers] = useState(null) // Add shared customers state
   const [activeItem, setActiveItem] = useState(() => itemForPath(location.pathname))
   const [collapsed, setCollapsed] = useState(false)
 
-  // Small wrapper so pages don't have to know which account is selected.
-  const api = {
+  const api = useMemo(() => ({
     get: (path) => client.get(withAccount(path, account)),
     patch: (path, body) => client.patch(path, body),
-  }
+  }), [account])
 
   useEffect(() => {
     let cancelled = false
@@ -41,8 +42,17 @@ export default function DashboardLayout() {
     }
   }, [])
 
-  // The sidebar owns the active item so the highlight moves straight away;
-  // the URL follows. Deep links and the back button go the other way.
+  useEffect(() => {
+    let cancelled = false
+    setCustomers(null)
+    api.get('/api/customers').then((data) => {
+      if (!cancelled) setCustomers(data)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [api])
+
   useEffect(() => {
     const target = pathForItem(activeItem)
     if (target !== location.pathname) {
@@ -58,6 +68,13 @@ export default function DashboardLayout() {
   }, [location.pathname])
 
   const accounts = me ? me.accounts : []
+
+    const outletContext = useMemo(
+    () => ({ api, account, me, customers, setCustomers }),
+    [api, account, me, customers]
+  )
+
+
 
   return (
     <div className={`shell ${collapsed ? 'shell--collapsed' : ''}`}>
@@ -76,7 +93,7 @@ export default function DashboardLayout() {
           onChangeAccount={setAccount}
         />
         <main className="content">
-          <Outlet context={{ api, account, me }} />
+          <Outlet context={outletContext} />
         </main>
       </div>
     </div>

@@ -15,23 +15,20 @@ const panels = Object.values(panelModules)
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 export default function OverviewPage() {
-  const { api, account } = useOutletContext()
-  const [customers, setCustomers] = useState(null)
+  const { api, account, customers } = useOutletContext()
+  //const [customers, setCustomers] = useState(null)
   const [activity, setActivity] = useState(null)
 
   useEffect(() => {
     let cancelled = false
-    setCustomers(null)
     setActivity(null)
-    Promise.all([api.get('/api/customers'), api.get('/api/activity')]).then(([c, a]) => {
-      if (cancelled) return
-      setCustomers(c)
-      setActivity(a)
+    api.get('/api/activity').then((a) => {
+      if (!cancelled) setActivity(a)
     })
     return () => {
       cancelled = true
     }
-  }, [account])
+  }, [api])
 
   const loading = !customers || !activity
 

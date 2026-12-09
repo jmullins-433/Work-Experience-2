@@ -8,7 +8,7 @@ const SEAT_LIMITS = {
   Enterprise: 500,
 }
 
-export default function PlanEditorDialog({ customer, api, onClose }) {
+export default function PlanEditorDialog({ customer, api, onClose, onSaved }) {
   const [plan, setPlan] = useState(customer.plan)
   const [seats, setSeats] = useState(customer.seats)
   const [saving, setSaving] = useState(false)
@@ -18,19 +18,29 @@ export default function PlanEditorDialog({ customer, api, onClose }) {
   const seatsNumber = Number(seats)
   const valid = Number.isInteger(seatsNumber) && seatsNumber >= 1 && seatsNumber <= limit
 
-  async function save(event) {
-    event.preventDefault()
-    if (!valid || saving) return
-    setSaving(true)
-    setError(null)
-    try {
-      await api.patch(`/api/customers/${customer.id}`, { plan, seats: seatsNumber })
-      onClose()
-    } catch (err) {
-      setError(err.message)
-      setSaving(false)
-    }
+    async function save(event) {
+  event.preventDefault()
+  if (!valid || saving) return
+  setSaving(true)
+  setError(null)
+  try {
+    const updated = await api.patch(`/api/customers/${customer.id}`, {
+      plan,
+      seats: seatsNumber,
+    })
+
+    onSaved({
+      ...customer,
+      plan,
+      seats: seatsNumber,
+      ...(updated && typeof updated === 'object' ? updated : {}),
+    })
+  } catch (err) {
+    setError(err.message)
+    setSaving(false)
   }
+}
+
 
   return (
     <Dialog
