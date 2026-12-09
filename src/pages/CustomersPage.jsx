@@ -19,36 +19,32 @@ const SORTERS = {
 }
 
 export default function CustomersPage() {
-  const { api } = useOutletContext()
-  const [rows, setRows] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [status, setStatus] = useState('all')
-  const [sortKey, setSortKey] = useState('company')
-  const [editing, setEditing] = useState(null)
+  const { api, customers, setCustomers } = useOutletContext()
 
-  async function load() {
-    setLoading(true)
+  const rows = customers ?? []
+  const loading = !customers
+  
+  
+  async function handleSave(updatedCustomer) {
     setError(null)
     try {
-      const data = await api.get('/api/customers')
-      setRows(data)
+      const saved = await api.patch(`/api/customers/${updatedCustomer.id}`, updatedCustomer)
+      setCustomers((prev) =>
+        prev.map((row) => (row.id === saved.id ? saved : row))
+      )
+      setEditing(null)
     } catch (err) {
       setError(err.message)
-    } finally {
-      setLoading(false)
     }
-  }
+  } 
 
-  useEffect(() => {
-    load()
-  }, [api])
-
-  const visible = rows
+ 
+    const visible = rows
     .filter((row) => status === 'all' || row.status === status)
     .sort(SORTERS[sortKey])
 
   return (
+  
     <div className="page">
       <PageHeader
         title="Customers"
@@ -117,7 +113,21 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && ( <PlanEditorDialog
+          customer={editing}
+          api={api}
+          onClose={() => setEditing(null)}
+          onSaved={(updatedCustomer) => {
+      setCustomers((prev) =>
+        prev.map((row) =>
+          row.id === updatedCustomer.id ? updatedCustomer : row
+        )
+      )
+      setEditing(null)
+    }}
+  />
+)}
+
     </div>
   )
 }
@@ -132,4 +142,6 @@ function SortableHeader({ label, value, current, onChange, align }) {
       </button>
     </th>
   )
-}
+} 
+
+  
