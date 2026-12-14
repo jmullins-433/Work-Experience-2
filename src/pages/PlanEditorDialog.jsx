@@ -41,7 +41,6 @@ export default function PlanEditorDialog({ customer, api, onClose, onSaved }) {
   }
 }
 
-
   return (
     <Dialog
       title={`Edit plan for ${customer.company}`}

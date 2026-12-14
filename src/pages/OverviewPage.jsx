@@ -16,7 +16,6 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 export default function OverviewPage() {
   const { api, account, customers } = useOutletContext()
-  //const [customers, setCustomers] = useState(null)
   const [activity, setActivity] = useState(null)
 
   useEffect(() => {

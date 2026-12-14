@@ -19,26 +19,15 @@ const SORTERS = {
 }
 
 export default function CustomersPage() {
+  const [status, setStatus] = useState('all')
+  const [sortKey, setSortKey] = useState('name')
+  const [editing, setEditing] = useState(null)
+  const [error, setError] = useState('')
   const { api, customers, setCustomers } = useOutletContext()
 
   const rows = customers ?? []
   const loading = !customers
-  
-  
-  async function handleSave(updatedCustomer) {
-    setError(null)
-    try {
-      const saved = await api.patch(`/api/customers/${updatedCustomer.id}`, updatedCustomer)
-      setCustomers((prev) =>
-        prev.map((row) => (row.id === saved.id ? saved : row))
-      )
-      setEditing(null)
-    } catch (err) {
-      setError(err.message)
-    }
-  } 
 
- 
     const visible = rows
     .filter((row) => status === 'all' || row.status === status)
     .sort(SORTERS[sortKey])
