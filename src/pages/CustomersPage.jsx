@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import _ from 'lodash'
 import Badge from '../components/Badge'
@@ -22,7 +22,6 @@ export default function CustomersPage() {
   const [status, setStatus] = useState('all')
   const [sortKey, setSortKey] = useState('company')
   const [editing, setEditing] = useState(null)
-  const [error, setError] = useState('')
   const { api, customers, setCustomers, customersError } = useOutletContext()
 
   const rows = customers ?? []
@@ -31,9 +30,6 @@ export default function CustomersPage() {
     const visible = rows
     .filter((row) => status === 'all' || row.status === status)
     .sort(SORTERS[sortKey])
-
-    if (customersError) return <p role="alert">{customersError}</p>
-    if (!customers) return <p>Loading customers...</p>
 
   return (
     <div className="page">
@@ -56,7 +52,7 @@ export default function CustomersPage() {
         }
       />
 
-      {error && <div className="alert alert--error">{error}</div>}
+      {customersError && (<div className="alert alert--error" role="alert">{customersError}</div>)}
 
       <div className="card">
         {loading ? (
