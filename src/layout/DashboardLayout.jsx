@@ -23,9 +23,11 @@ export default function DashboardLayout() {
 
   const [account, setAccount] = useState(DEFAULT_ACCOUNT)
   const [me, setMe] = useState(null)
+  const [meError, setMeError] = useState(null)
   const [customers, setCustomers] = useState(null) // Add shared customers state
   const [activeItem, setActiveItem] = useState(() => itemForPath(location.pathname))
   const [collapsed, setCollapsed] = useState(false)
+  const [customersError, setCustomersError] = useState(null)
 
   const api = useMemo(() => ({
     get: (path) => client.get(withAccount(path, account)),
@@ -33,25 +35,43 @@ export default function DashboardLayout() {
   }), [account])
 
   useEffect(() => {
-    let cancelled = false
-    api.get('/api/me').then((user) => {
+  let cancelled = false
+  setMeError(null)
+
+  api.get('/api/me')
+    .then((user) => {
       if (!cancelled) setMe(user)
     })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+    .catch((err) => {
+      if (!cancelled) {
+        setMeError(err?.message || 'Failed to load user profile.')
+      }
+    })
 
-  useEffect(() => {
-    let cancelled = false
-    setCustomers(null)
-    api.get('/api/customers').then((data) => {
+  return () => {
+    cancelled = true
+  }
+}, [api]) 
+
+useEffect(() => {
+  let cancelled = false
+  setCustomers(null)
+  setCustomersError(null) 
+
+  api.get('/api/customers')
+    .then((data) => {
       if (!cancelled) setCustomers(data)
     })
-    return () => {
-      cancelled = true
-    }
-  }, [api])
+    .catch((err) => {
+      if (!cancelled) {
+        setCustomersError(err?.message || 'Failed to load customers.')
+      }
+    })
+
+  return () => {
+    cancelled = true
+  }
+}, [api])
 
   useEffect(() => {
     const target = pathForItem(activeItem)
@@ -70,11 +90,9 @@ export default function DashboardLayout() {
   const accounts = me ? me.accounts : []
 
     const outletContext = useMemo(
-    () => ({ api, account, me, customers, setCustomers }),
-    [api, account, me, customers]
+    () => ({ api, account, me, customers, setCustomers, customersError }),
+    [api, account, me, customers, customersError]
   )
-
-
 
   return (
     <div className={`shell ${collapsed ? 'shell--collapsed' : ''}`}>

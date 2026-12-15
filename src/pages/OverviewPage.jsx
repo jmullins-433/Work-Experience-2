@@ -32,12 +32,12 @@ export default function OverviewPage() {
   const loading = !customers || !activity
 
   let stats = null
-  if (!loading) {
-    const active = customers.filter((c) => c.status === 'active')
-    const trialing = customers.filter((c) => c.status === 'trialing')
-    const mrr = customers.reduce((sum, c) => sum + c.mrr, 0)
-    const weekAgo = Date.now() - WEEK_MS
-    const eventsThisWeek = activity.filter((e) => new Date(e.timestamp).getTime() >= weekAgo)
+    if (!loading) {
+      const active = customers.filter((c) => c.status === 'active')
+      const trialing = customers.filter((c) => c.status === 'trialing')
+      const mrr = customers.reduce((sum, c) => sum + c.mrr, 0)
+      const weekAgo = Date.now() - WEEK_MS
+      const eventsThisWeek = activity.filter((e) => new Date(e.timestamp).getTime() >= weekAgo)
     stats = { active: active.length, trialing: trialing.length, mrr, eventsThisWeek: eventsThisWeek.length }
   }
 
