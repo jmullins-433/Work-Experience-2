@@ -59,7 +59,6 @@ function splitMessage(message, actor) {
   return [actor, message.slice(actor.length)]
 }
  function EventRow({ event, compact }) {
-  console.log('here')
   const date = new Date(event.timestamp)
   const meta = describeType(event.type)
   const [actor, rest] = splitMessage(event.message, event.actor)
